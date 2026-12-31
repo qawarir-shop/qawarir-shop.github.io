@@ -130,6 +130,9 @@ body:not(.is-item) #item,body.is-item #home{display:none}
 #figure.grab{cursor:grabbing}
 #spin{position:absolute;inset:0;transform:perspective(1400px) rotateY(var(--ry,0deg));transform-origin:50% 100%}
 #spin img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
+/* قطعة بصورة وحدة (كفوف ومعاصم): بدون دائرة اللفّ تحتها */
+#figure.flat #arc,#figure.flat #arcDot{display:none}
+#pr .warn{display:block;font-size:13px;line-height:1.5;margin-top:4px;color:var(--mute)}
 #imgNew{clip-path:inset(0 0 100% 0)}
 #arc{position:absolute;left:22%;width:56%;top:92.5%;height:10.5%;overflow:visible;z-index:-1}
 #arc ellipse{fill:none;stroke:var(--ink);stroke-opacity:.28;stroke-width:1;vector-effect:non-scaling-stroke}
@@ -137,12 +140,15 @@ body:not(.is-item) #item,body.is-item #home{display:none}
 .hint{position:absolute;bottom:8px;inset-inline:0;pointer-events:none;z-index:3}
 .buy{padding:12px var(--pad) 0}
 /* الألوان: مربعات من القماش نفسه، والمختار تحته خط */
-/* الترتيب واضح: اللون أول، وبعده المقاس (أمير 27/12) */
+/* الترتيب واضح: اللون أول، وبعده المقاس */
 .step{margin-top:8px}.step b{font-weight:600}.step.miss{color:#A3261B;font-weight:600}
-#ribbon,#sizes{display:flex;justify-content:center}
+#ribbon,#sizes{display:flex;justify-content:center}#sizes[hidden]{display:none}
 #ribbon button{padding:4px 8px 8px;position:relative}
 .sw{display:block;width:32px;height:32px;background-size:200px;background-position:0 50%;position:relative;overflow:hidden}
 .sw i{position:absolute;inset:55% 0 0}
+/* قطعة ألوانها كثيرة: 8 بالسطر */
+#ribbon.many{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,44px));justify-content:center}
+#ribbon.many button{padding:4px 0 8px;min-height:44px}#ribbon.many .sw{width:28px;height:28px;margin-inline:auto}#ribbon.many button::after{inset-inline:calc(50% - 14px)}
 #ribbon button::after{content:"";position:absolute;bottom:2px;inset-inline:8px;height:1px;background:var(--ink);opacity:0}
 #ribbon button.on::after,#ribbon button:hover::after{opacity:1}
 /* المقاسات: حروف بدون مربعات */
@@ -154,7 +160,7 @@ body:not(.is-item) #item,body.is-item #home{display:none}
 #msg.err{color:#A3261B}
 .btn{width:100%;height:48px;background:var(--ink);color:#fff;transition:opacity .2s}
 .btn:hover{opacity:.82}
-/* زر السلة عند المنتج، تحت دليل المقاسات، وما بيمشي مع الصفحة (أمير 27/12) */
+/* زر السلة عند المنتج، تحت دليل المقاسات، وما بيمشي مع الصفحة */
 .cta{padding-top:4px;display:flex;gap:12px;align-items:center}
 .cta .btn{flex:1}.cta .qty button{width:36px;height:48px;font-size:20px}.cta .qty button:disabled{color:#767676;opacity:.45;cursor:default}
 .more{display:flex;justify-content:center;gap:32px}
@@ -189,6 +195,7 @@ td{border-color:#DDD}
 .vw .dh{padding:0 var(--pad);background:#fff}
 .vw .im{flex:1;min-height:0;overflow:hidden;position:relative}
 .vw .im img{position:absolute;top:2%;height:96%;left:50%;transform:translateX(-50%);max-width:none}
+.vw .im img.w{top:50%;height:min(96%,calc(100vw/var(--w)));transform:translate(-50%,-50%)}
 .vw .im img.f{top:0;height:100%;width:100%;object-fit:cover}
 .vtabs{display:flex;justify-content:center;gap:32px;background:#fff;padding:4px 0 max(8px,env(safe-area-inset-bottom))}
 .vtabs button{min-height:44px}.vtabs button.on{font-weight:600}
@@ -232,6 +239,8 @@ td{border-color:#DDD}
 ::view-transition-group(girl){animation-duration:.55s;animation-timing-function:cubic-bezier(.6,0,.2,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+/* ست أقسام صاروا: على التابلت أقرب لبعض عشان ما يلزقوا باللوجو */
+@media (min-width:768px) and (max-width:1199px){.top nav{gap:14px;font-size:14px}}@media (min-width:768px) and (max-width:979px){.top nav{gap:10px;font-size:13px}.top .logo img{height:54px}}@media (min-width:768px) and (max-width:859px){.top nav{gap:7px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -258,7 +267,7 @@ td{border-color:#DDD}
         <div id="body"><div id="spin"><img id="imgOld" alt="" draggable="false"><img id="imgNew" alt="" draggable="false"></div></div>
         <span id="arcDot"></span><div id="hit"></div>
       </div>
-      <div class="hint">لفّيها لتغيّري اللون</div>
+      <div class="hint" id="hint">لفّيها لتغيّري اللون</div>
     </section>
     <section class="buy" aria-label="اللون والمقاس والطلب">
       <h1 id="nm"></h1><div id="pr"></div>
@@ -292,8 +301,401 @@ const SHOP = {
            "المعاينة على الفساتين والعبايات بس، والمندوب بيستنّاكِ 10 دقايق.",
            "الطلب بيوصلك خلال 48 ساعة."]
 };
-const CATS = [["all","الكل"],["sets","أطقم"],["isdal","إسدالات"],["dress","فساتين وعبايات"],["skirt","تنانير"],["shawl","شالات ونقاب"]];
-const PRODUCTS = [{
+const CATS = [["all","الكل"],["sets","أطقم"],["isdal","إسدالات"],["dress","فساتين وعبايات"],["skirt","تنانير"],["shawl","شالات ونقاب"],["acc","مكملات"]];
+const PRODUCTS = [{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"lace-cuff", home:1, cat:"acc", name:"معصم مكشكش", price:25, priceTrial:true,
+  fabricNote:"معصم دانتيل واسع بكشكش على الطرفين.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"white", name:"أبيض", hex:"#BAA599", model:"img/lace-cuff-white-model.webp", fabric:"img/lace-cuff-white-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#44352D", model:"img/lace-cuff-black-model.webp", fabric:"img/lace-cuff-black-fabric.jpg"}
+  ]
+},{
+/* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير */
+  id:"bridal-gloves", home:0, cat:"acc", name:"كفوف عرايسي للمناسبات", price:25, priceTrial:true,
+  piecesName:"مفرودة",
+  fabricNote:"كفوف شبك بطرف دانتيل وفيونكة عليها لؤلؤة.",
+  warn:"للمناسبات فقط.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"black", name:"أسود", hex:"#17171A", model:"img/bridal-gloves-black-model.webp", fabric:"img/bridal-gloves-black-fabric.jpg", pieces:"img/bridal-gloves-black-flat.webp"},
+    {key:"white", name:"أبيض", hex:"#E9E9EC", model:"img/bridal-gloves-white-model.webp", fabric:"img/bridal-gloves-white-fabric.jpg", pieces:"img/bridal-gloves-white-flat.webp"}
+  ]
+},{ /* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير. جملة التنبيه منقولة من صورتهم */
+  id:"occasion-shawl", home:0, cat:"acc", name:"شال عرايسي للمناسبات", price:25, priceTrial:true, wide:[.75,.75],
+  fabricNote:"شال خفيف بلمعة ناعمة.",
+  warn:"للمناسبات فقط. نحن غير مسؤولين عن ظهورك فيه أمام الرجال.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"sage", name:"أخضر فاتح", hex:"#A2ADA1", model:"img/occasion-shawl-sage-model.webp", fabric:"img/occasion-shawl-sage-fabric.jpg"}
+  ]
+},{ /* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير */
+  id:"net-sleeves", home:0, cat:"acc", name:"معصم إصبع شبك", price:25, priceTrial:true,
+  piecesName:"مفرودة",
+  fabricNote:"معصم سادة، بشبك عند الكف وفتحة للإصبع.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"black", name:"أسود", hex:"#141414", model:"img/net-sleeves-black-model.webp", fabric:"img/net-sleeves-black-fabric.jpg", pieces:"img/net-sleeves-black-flat.webp"},
+    {key:"white", name:"أبيض", hex:"#E7E6EC", model:"img/net-sleeves-white-model.webp", fabric:"img/net-sleeves-white-fabric.jpg", pieces:"img/net-sleeves-white-flat.webp"}
+  ]
+},{ /* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير */
+  id:"knit-sleeves", home:0, cat:"acc", name:"معصم إصبع", price:25, priceTrial:true,
+  piecesName:"مفرودة",
+  fabricNote:"معصم طويل محبوك، بفتحة للإبهام.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"black", name:"أسود", hex:"#141414", model:"img/knit-sleeves-black-model.webp", fabric:"img/knit-sleeves-black-fabric.jpg", pieces:"img/knit-sleeves-black-flat.webp"},
+    {key:"white", name:"أبيض", hex:"#E6E6E7", model:"img/knit-sleeves-white-model.webp", fabric:"img/knit-sleeves-white-fabric.jpg", pieces:"img/knit-sleeves-white-flat.webp"}
+  ]
+},{ /* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير */
+  id:"color-sleeves", home:2, cat:"acc", name:"معاصم ملونة", price:25, priceTrial:true,
+  piecesName:"مفرودة",
+  fabricNote:"معصم طويل بدانتيل عند الكف وطرف مموّج.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"beige", name:"بيج", hex:"#ECBA88", model:"img/color-sleeves-beige-model.webp", fabric:"img/color-sleeves-beige-fabric.jpg", pieces:"img/color-sleeves-beige-flat.webp"},
+    {key:"black", name:"أسود", hex:"#1D1D1F", model:"img/color-sleeves-black-model.webp", fabric:"img/color-sleeves-black-fabric.jpg", pieces:"img/color-sleeves-black-flat.webp"},
+    {key:"navy", name:"كحلي", hex:"#181D3B", model:"img/color-sleeves-navy-model.webp", fabric:"img/color-sleeves-navy-fabric.jpg", pieces:"img/color-sleeves-navy-flat.webp"},
+    {key:"brown", name:"بني", hex:"#542E2D", model:"img/color-sleeves-brown-model.webp", fabric:"img/color-sleeves-brown-fabric.jpg", pieces:"img/color-sleeves-brown-flat.webp"},
+    {key:"white", name:"أبيض", hex:"#E7E4E4", model:"img/color-sleeves-white-model.webp", fabric:"img/color-sleeves-white-fabric.jpg", pieces:"img/color-sleeves-white-flat.webp"}
+  ]
+},{ /* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير */
+  id:"satin-gloves", home:0, cat:"acc", name:"كفوف تتش مكي لامعة", price:25, priceTrial:true,
+  piecesName:"مفرودة",
+  fabricNote:"كفوف طويلة بلمعة ووردة مطرّزة، وبتلمسي فيها شاشة التلفون.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"gold", name:"ذهبي", hex:"#CAA87B", model:"img/satin-gloves-gold-model.webp", fabric:"img/satin-gloves-gold-fabric.jpg", pieces:"img/satin-gloves-gold-flat.webp"},
+    {key:"white", name:"أبيض", hex:"#D7DAE1", model:"img/satin-gloves-white-model.webp", fabric:"img/satin-gloves-white-fabric.jpg", pieces:"img/satin-gloves-white-flat.webp"},
+    {key:"black", name:"أسود", hex:"#131315", model:"img/satin-gloves-black-model.webp", fabric:"img/satin-gloves-black-fabric.jpg", pieces:"img/satin-gloves-black-flat.webp"}
+  ]
+},{ /* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير */
+  id:"touch-gloves", home:6, cat:"acc", name:"كفوف تتش مكي", price:25, priceTrial:true,
+  piecesName:"مفرودة",
+  fabricNote:"كفوف سادة بوردة مطرّزة، وبتلمسي فيها شاشة التلفون.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"beige", name:"بيج", hex:"#F4C791", model:"img/touch-gloves-beige-model.webp", fabric:"img/touch-gloves-beige-fabric.jpg", pieces:"img/touch-gloves-beige-flat.webp"},
+    {key:"purple", name:"بنفسجي", hex:"#6C2468", model:"img/touch-gloves-purple-model.webp", fabric:"img/touch-gloves-purple-fabric.jpg", pieces:"img/touch-gloves-purple-flat.webp"},
+    {key:"grey", name:"رمادي", hex:"#6D6C71", model:"img/touch-gloves-grey-model.webp", fabric:"img/touch-gloves-grey-fabric.jpg", pieces:"img/touch-gloves-grey-flat.webp"},
+    {key:"white", name:"أبيض", hex:"#E4E2E2", model:"img/touch-gloves-white-model.webp", fabric:"img/touch-gloves-white-fabric.jpg", pieces:"img/touch-gloves-white-flat.webp"},
+    {key:"blue", name:"أزرق", hex:"#105093", model:"img/touch-gloves-blue-model.webp", fabric:"img/touch-gloves-blue-fabric.jpg", pieces:"img/touch-gloves-blue-flat.webp"},
+    {key:"brown", name:"بني", hex:"#573C31", model:"img/touch-gloves-brown-model.webp", fabric:"img/touch-gloves-brown-fabric.jpg", pieces:"img/touch-gloves-brown-flat.webp"},
+    {key:"green", name:"أخضر", hex:"#184A3E", model:"img/touch-gloves-green-model.webp", fabric:"img/touch-gloves-green-fabric.jpg", pieces:"img/touch-gloves-green-flat.webp"},
+    {key:"navy", name:"كحلي", hex:"#1F2440", model:"img/touch-gloves-navy-model.webp", fabric:"img/touch-gloves-navy-fabric.jpg", pieces:"img/touch-gloves-navy-flat.webp"},
+    {key:"red", name:"أحمر", hex:"#BC1C37", model:"img/touch-gloves-red-model.webp", fabric:"img/touch-gloves-red-fabric.jpg", pieces:"img/touch-gloves-red-flat.webp"}
+  ]
+},{ /* بوست 6/11/2026، الاسم من صورهم. السعر والمقاس تجربة، والقماش والتوفّر بدّهم تأكيد قوارير */
+  id:"short-niqab", home:0, cat:"shawl", name:"نقاب سعودي قصير", price:25, priceTrial:true, wide:[.72,.75],
+  piecesName:"مفرودة",
+  fabricNote:"نقاب قصير بربطة من ورا.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"black", name:"أسود", hex:"#131315", model:"img/short-niqab-black-model.webp", fabric:"img/short-niqab-black-fabric.jpg", pieces:"img/short-niqab-black-flat.webp"}
+  ]
+},{ /* بوست 13/11/2026، القطع وقياس الشال من صورهم. السعر تجربة */
+  id:"niqab-set", home:0, cat:"shawl", name:"طقم نقاب 5 قطع", price:25, priceTrial:true, wide:[.73,1],
+  fabricNote:"تندة مقوّى، وعصبة، وشال شرعي 200×90، وسكارف مربع، ونقاب.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"navy", name:"كحلي", hex:"#1A2236", model:"img/niqab-set-navy-model.webp", fabric:"img/niqab-set-navy-fabric.jpg", pieces:"img/niqab-set-navy-pieces.webp"},
+    {key:"black", name:"أسود", hex:"#17171A", model:"img/niqab-set-black-model.webp", fabric:"img/niqab-set-black-fabric.jpg", pieces:"img/niqab-set-black-pieces.webp"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"niqab-laser", home:2, cat:"shawl", name:"نقاب ليزر سعودي", price:25, priceTrial:true, wide:[.72,.74],
+  piecesName:"مفرودة",
+  fabricNote:"نقاب سادة بطرف مقصوص ليزر، وربطة من ورا.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"greyblue", name:"فيراني", hex:"#676C87", model:"img/niqab-laser-greyblue-model.webp", fabric:"img/niqab-laser-greyblue-fabric.jpg", pieces:"img/niqab-laser-greyblue-flat.webp"},
+    {key:"wine", name:"خمري", hex:"#592639", model:"img/niqab-laser-wine-model.webp", fabric:"img/niqab-laser-wine-fabric.jpg", pieces:"img/niqab-laser-wine-flat.webp"},
+    {key:"navy", name:"كحلي", hex:"#2D385C", model:"img/niqab-laser-navy-model.webp", fabric:"img/niqab-laser-navy-fabric.jpg", pieces:"img/niqab-laser-navy-flat.webp"},
+    {key:"black", name:"أسود", hex:"#232428", model:"img/niqab-laser-black-model.webp", fabric:"img/niqab-laser-black-fabric.jpg", pieces:"img/niqab-laser-black-flat.webp"},
+    {key:"cappuccino", name:"كابتشينو", hex:"#7D6F6C", model:"img/niqab-laser-cappuccino-model.webp", fabric:"img/niqab-laser-cappuccino-fabric.jpg", pieces:"img/niqab-laser-cappuccino-flat.webp"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"sharia-shawl", home:4, cat:"shawl", angles:true, name:"شال شرعي", price:25, priceTrial:true,
+  fabricNote:"شال خفيف وعريض، ساتر للصدر والظهر.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"greyblue", name:"فيراني", hex:"#797E9C", model:"img/shawl-greyblue-model.webp", fabric:"img/shawl-greyblue-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#64293F", model:"img/shawl-wine-model.webp", fabric:"img/shawl-wine-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#323E67", model:"img/shawl-navy-model.webp", fabric:"img/shawl-navy-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#26272B", model:"img/shawl-black-model.webp", fabric:"img/shawl-black-fabric.jpg"},
+    {key:"cappuccino", name:"كابتشينو", hex:"#8B7976", model:"img/shawl-cappuccino-model.webp", fabric:"img/shawl-cappuccino-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"shawl-niqab", home:1, cat:"shawl", angles:true, name:"شال شرعي مع نقاب ليزر", price:25, priceTrial:true,
+  fabricNote:"شال عريض مع نقابه من نفس اللون.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"greyblue", name:"فيراني", hex:"#626782", model:"img/niqab-greyblue-model.webp", fabric:"img/niqab-greyblue-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#5A263A", model:"img/niqab-wine-model.webp", fabric:"img/niqab-wine-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#2D385C", model:"img/niqab-navy-model.webp", fabric:"img/niqab-navy-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#232428", model:"img/niqab-black-model.webp", fabric:"img/niqab-black-fabric.jpg"},
+    {key:"cappuccino", name:"كابتشينو", hex:"#7A6A69", model:"img/niqab-cappuccino-model.webp", fabric:"img/niqab-cappuccino-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"plaid-shawl", home:0, cat:"shawl", angles:true, name:"شال كاروهات أبيض", price:25, priceTrial:true,
+  fabricNote:"شال شتوي أبيض بمربعات خفيفة، وشرّابات على الطرفين.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"white", name:"أبيض", hex:"#D5D0C5", model:"img/plaid-white-model.webp", fabric:"img/plaid-white-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"isdal-3layers", home:0, cat:"isdal", angles:true, name:"إسدال شيفون 3 طبقات", price:25, priceTrial:true,
+  fabricNote:"شيفون بثلاث طبقات. بالصورة ملبوس فوق فستان.",
+  piecesName:"من ورا",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"blue", name:"أزرق", hex:"#20346D", model:"img/three-blue-model.webp", fabric:"img/three-blue-fabric.jpg", pieces:"img/three-blue-pieces.webp"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"isdal-georgette-tri", home:1, cat:"isdal", angles:true, name:"إسدال جورجيت مثلث", price:25, priceTrial:true,
+  fabricNote:"جورجيت بطبقتين، وطرفه مثلث. بالصورة ملبوس فوق فستان.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"mauve1", name:"زهري رمادي فاتح", hex:"#A17E88", model:"img/gtri-mauve1-model.webp", fabric:"img/gtri-mauve1-fabric.jpg"},
+    {key:"mauve2", name:"زهري رمادي", hex:"#85626A", model:"img/gtri-mauve2-model.webp", fabric:"img/gtri-mauve2-fabric.jpg"},
+    {key:"plum", name:"بنفسجي رمادي", hex:"#5C4453", model:"img/gtri-plum-model.webp", fabric:"img/gtri-plum-fabric.jpg"},
+    {key:"violet", name:"بنفسجي غامق", hex:"#3F2D43", model:"img/gtri-violet-model.webp", fabric:"img/gtri-violet-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#512538", model:"img/gtri-wine-model.webp", fabric:"img/gtri-wine-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"isdal-georgette-oval", home:0, cat:"isdal", angles:true, name:"إسدال جورجيت بيضوي", price:25, priceTrial:true,
+  fabricNote:"جورجيت طويل، وطرفه بيضوي. بالصورة ملبوس فوق فستان.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"beige", name:"بيج", hex:"#C3AD98", model:"img/goval-beige-model.webp", fabric:"img/goval-beige-fabric.jpg"},
+    {key:"green", name:"أخضر غامق", hex:"#2E3935", model:"img/goval-green-model.webp", fabric:"img/goval-green-fabric.jpg"},
+    {key:"white", name:"أبيض", hex:"#E9E8E4", model:"img/goval-white-model.webp", fabric:"img/goval-white-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"isdal-chiffon-oval", home:0, cat:"isdal", angles:true, name:"إسدال شيفون بيضوي", price:25, priceTrial:true,
+  fabricNote:"شيفون طويل، وطرفه بيضوي. بالصورة ملبوس فوق فستان.",
+  piecesName:"من ورا",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"brown", name:"بني غامق", hex:"#3E302D", model:"img/oval-brown-model.webp", fabric:"img/oval-brown-fabric.jpg", pieces:"img/oval-brown-pieces.webp"},
+    {key:"white", name:"أبيض", hex:"#EBE8E6", model:"img/oval-white-model.webp", fabric:"img/oval-white-fabric.jpg", pieces:"img/oval-white-pieces.webp"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"isdal-set-tri", home:0, cat:"isdal", angles:true, name:"طقم إسدال مثلث", price:25, priceTrial:true,
+  fabricNote:"إسدال بطرف مثلث، وفستان من نفس اللون.",
+  piecesName:"من ورا",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"navy", name:"كحلي", hex:"#28344B", model:"img/triset-navy-model.webp", fabric:"img/triset-navy-fabric.jpg", pieces:"img/triset-navy-pieces.webp"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"isdal-set-round", home:0, cat:"isdal", angles:true, name:"طقم إسدال دائري", price:25, priceTrial:true,
+  fabricNote:"إسدال بطرف دائري، وفستان من نفس اللون.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"green", name:"أخضر غامق", hex:"#41443B", model:"img/round-green-model.webp", fabric:"img/round-green-fabric.jpg"},
+    {key:"white", name:"أبيض", hex:"#EDEAE6", model:"img/round-white-model.webp", fabric:"img/round-white-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"ruffle-dress", home:0, cat:"dress", angles:true, name:"فستان كم كشكش", price:25, priceTrial:true,
+  fabricNote:"فستان واسع بكم طرفه كشكش.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"brown", name:"بني", hex:"#634C47", model:"img/ruffle-brown-model.webp", fabric:"img/ruffle-brown-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"puff-dress", home:6, cat:"dress", angles:true, name:"فستان كم بف", price:25, priceTrial:true,
+  fabricNote:"فستان واسع بكم منفوخ.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"petrol", name:"بترولي", hex:"#496A70", model:"img/puff-petrol-model.webp", fabric:"img/puff-petrol-fabric.jpg"},
+    {key:"cream", name:"كريمي", hex:"#E6D6C7", model:"img/puff-cream-model.webp", fabric:"img/puff-cream-fabric.jpg"},
+    {key:"white", name:"أبيض", hex:"#F1EDEA", model:"img/puff-white-model.webp", fabric:"img/puff-white-fabric.jpg"},
+    {key:"sky", name:"سماوي", hex:"#90A2CD", model:"img/puff-sky-model.webp", fabric:"img/puff-sky-fabric.jpg"},
+    {key:"rose", name:"زهري غامق", hex:"#90666A", model:"img/puff-rose-model.webp", fabric:"img/puff-rose-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#592B3C", model:"img/puff-wine-model.webp", fabric:"img/puff-wine-fabric.jpg"},
+    {key:"mocha", name:"موكا", hex:"#A6948D", model:"img/puff-mocha-model.webp", fabric:"img/puff-mocha-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#26262B", model:"img/puff-black-model.webp", fabric:"img/puff-black-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"rose-dress", home:1, cat:"dress", angles:true, name:"فستان كم وردة", price:25, priceTrial:true,
+  fabricNote:"فستان واسع بكم مزموم، وطرفه مفتوح زي الوردة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"blue", name:"أزرق", hex:"#3F5378", model:"img/rose-blue-model.webp", fabric:"img/rose-blue-fabric.jpg"},
+    {key:"pistachio", name:"فستقي", hex:"#B7BD7A", model:"img/rose-pistachio-model.webp", fabric:"img/rose-pistachio-fabric.jpg"},
+    {key:"sky", name:"سماوي", hex:"#AABFEF", model:"img/rose-sky-model.webp", fabric:"img/rose-sky-fabric.jpg"},
+    {key:"lilac", name:"ليلكي", hex:"#B5A3D3", model:"img/rose-lilac-model.webp", fabric:"img/rose-lilac-fabric.jpg"},
+    {key:"grey", name:"رمادي غامق", hex:"#5F5C63", model:"img/rose-grey-model.webp", fabric:"img/rose-grey-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#2A2F43", model:"img/rose-navy-model.webp", fabric:"img/rose-navy-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"prada-bow", home:0, cat:"dress", angles:true, name:"عباية برادا كم ببيونة", price:25, priceTrial:true,
+  fabricNote:"عباية واسعة، وعلى كل كم ربطة ببيونة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"rosebeige", name:"بيج زهري", hex:"#A58276", model:"img/bow-rosebeige-model.webp", fabric:"img/bow-rosebeige-fabric.jpg"},
+    {key:"lilac", name:"ليلكي", hex:"#BA9DB8", model:"img/bow-lilac-model.webp", fabric:"img/bow-lilac-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#55253A", model:"img/bow-wine-model.webp", fabric:"img/bow-wine-fabric.jpg"},
+    {key:"blue", name:"أزرق", hex:"#313E6A", model:"img/bow-blue-model.webp", fabric:"img/bow-blue-fabric.jpg"},
+    {key:"purple", name:"بنفسجي غامق", hex:"#342849", model:"img/bow-purple-model.webp", fabric:"img/bow-purple-fabric.jpg"},
+    {key:"petrol", name:"بترولي", hex:"#2D4252", model:"img/bow-petrol-model.webp", fabric:"img/bow-petrol-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#674F4A", model:"img/bow-brown-model.webp", fabric:"img/bow-brown-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#232531", model:"img/bow-navy-model.webp", fabric:"img/bow-navy-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"prada-pull", home:3, cat:"dress", angles:true, name:"عباية برادا سحب", price:25, priceTrial:true,
+  fabricNote:"عباية سادة وواسعة بكم عريض.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"blue", name:"أزرق", hex:"#39476A", model:"img/pull-blue-model.webp", fabric:"img/pull-blue-fabric.jpg"},
+    {key:"rosebeige", name:"بيج زهري", hex:"#DEC5BE", model:"img/pull-rosebeige-model.webp", fabric:"img/pull-rosebeige-fabric.jpg"},
+    {key:"lilac", name:"ليلكي", hex:"#D4B8DD", model:"img/pull-lilac-model.webp", fabric:"img/pull-lilac-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#602A42", model:"img/pull-wine-model.webp", fabric:"img/pull-wine-fabric.jpg"},
+    {key:"purple", name:"بنفسجي غامق", hex:"#44365A", model:"img/pull-purple-model.webp", fabric:"img/pull-purple-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#785F58", model:"img/pull-brown-model.webp", fabric:"img/pull-brown-fabric.jpg"},
+    {key:"petrol", name:"بترولي", hex:"#395364", model:"img/pull-petrol-model.webp", fabric:"img/pull-petrol-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#292B38", model:"img/pull-navy-model.webp", fabric:"img/pull-navy-fabric.jpg"}
+  ]
+},{ /* هايلايت 6/2025، الاسم من صورهم. السعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"waqar-set", home:1, cat:"sets", angles:true, name:"طقم الوقار", price:25, priceTrial:true,
+  fabricNote:"عباية سادة، وخط رفيع على الأكمام.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"mauve", name:"زهري رمادي بخط أسود", hex:"#907073", model:"img/waqar-mauve-model.webp", fabric:"img/waqar-mauve-fabric.jpg"},
+    {key:"beige", name:"بيج بخط أسود", hex:"#D9CFC4", model:"img/waqar-beige-model.webp", fabric:"img/waqar-beige-fabric.jpg"},
+    {key:"navy", name:"كحلي بخط أبيض", hex:"#252D42", model:"img/waqar-navy-model.webp", fabric:"img/waqar-navy-fabric.jpg"},
+    {key:"charcoal", name:"رمادي غامق", hex:"#4F535F", model:"img/waqar-charcoal-model.webp", fabric:"img/waqar-charcoal-fabric.jpg"},
+    {key:"black", name:"أسود بخط أبيض", hex:"#202024", model:"img/waqar-black-model.webp", fabric:"img/waqar-black-fabric.jpg"}
+  ]
+},/* v47-start */{ /* ريل DOtmfzJDDzq. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"sama-dress", home:4, cat:"dress", angles:true, name:"فستان سما", price:25, priceTrial:true,
+  fabricNote:"فستان واسع، فيه كشكشة عند الخصر من الجنبين، وكم بزمّ.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"rose", name:"زهري غامق", hex:"#A17785", model:"img/sama-rose-model.webp", fabric:"img/sama-rose-fabric.jpg"},
+    {key:"purple", name:"بنفسجي", hex:"#8E6898", model:"img/sama-purple-model.webp", fabric:"img/sama-purple-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#402835", model:"img/sama-wine-model.webp", fabric:"img/sama-wine-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#69584D", model:"img/sama-brown-model.webp", fabric:"img/sama-brown-fabric.jpg"},
+    {key:"blue", name:"أزرق", hex:"#4F648C", model:"img/sama-blue-model.webp", fabric:"img/sama-blue-fabric.jpg"},
+    {key:"green", name:"أخضر غامق", hex:"#293534", model:"img/sama-green-model.webp", fabric:"img/sama-green-fabric.jpg"},
+    {key:"charcoal", name:"رمادي غامق", hex:"#53515F", model:"img/sama-charcoal-model.webp", fabric:"img/sama-charcoal-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#222327", model:"img/sama-black-model.webp", fabric:"img/sama-black-fabric.jpg"}
+  ]
+},{ /* ريل DPjmIskjPDc. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"tulle-dress", home:0, cat:"dress", angles:true, name:"فستان كم تول", price:25, priceTrial:true,
+  fabricNote:"فستان واسع بقصّة على الخصر، وكم بربطة وكشكش تول أبيض.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"purple", name:"بنفسجي", hex:"#62538C", model:"img/tulle-purple-model.webp", fabric:"img/tulle-purple-fabric.jpg"},
+    {key:"sage", name:"زيتي فاتح", hex:"#A7A99B", model:"img/tulle-sage-model.webp", fabric:"img/tulle-sage-fabric.jpg"},
+    {key:"olive", name:"زيتي", hex:"#5E604B", model:"img/tulle-olive-model.webp", fabric:"img/tulle-olive-fabric.jpg"},
+    {key:"blue", name:"أزرق", hex:"#303F79", model:"img/tulle-blue-model.webp", fabric:"img/tulle-blue-fabric.jpg"},
+    {key:"grey", name:"رمادي", hex:"#5F6072", model:"img/tulle-grey-model.webp", fabric:"img/tulle-grey-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#53283B", model:"img/tulle-wine-model.webp", fabric:"img/tulle-wine-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#23232C", model:"img/tulle-black-model.webp", fabric:"img/tulle-black-fabric.jpg"}
+  ]
+},{ /* ريل DP_3A-NDNV6 (كاتبين عليه 14 دينار، 10/2025). الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"cord-cuff-dress", home:2, cat:"dress", angles:true, name:"فستان كوردروي بكفّة", price:25, priceTrial:true,
+  fabricNote:"فستان كوردروي واسع بقصّة على الخصر، وياقة قصيرة واقفة، وكم بكفّة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"mocha", name:"موكا", hex:"#837070", model:"img/cuff-mocha-model.webp", fabric:"img/cuff-mocha-fabric.jpg"},
+    {key:"cream", name:"كريمي", hex:"#D2C9BE", model:"img/cuff-cream-model.webp", fabric:"img/cuff-cream-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#4A3D3A", model:"img/cuff-brown-model.webp", fabric:"img/cuff-brown-fabric.jpg"},
+    {key:"olive", name:"زيتي", hex:"#575345", model:"img/cuff-olive-model.webp", fabric:"img/cuff-olive-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#562234", model:"img/cuff-wine-model.webp", fabric:"img/cuff-wine-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#2F3359", model:"img/cuff-navy-model.webp", fabric:"img/cuff-navy-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#242428", model:"img/cuff-black-model.webp", fabric:"img/cuff-black-fabric.jpg"}
+  ]
+},{ /* ريل DQm2fMzjHWl. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"cord-lace-dress", home:0, cat:"dress", angles:true, name:"فستان كوردروي بدانتيل", price:25, priceTrial:true,
+  fabricNote:"فستان كوردروي واسع بقصّة على الخصر، وطرف الكم دانتيل أبيض.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"brown", name:"بني فاتح", hex:"#775E53", model:"img/lace-brown-model.webp", fabric:"img/lace-brown-fabric.jpg"},
+    {key:"light", name:"رمادي فاتح", hex:"#BDB5AF", model:"img/lace-light-model.webp", fabric:"img/lace-light-fabric.jpg"},
+    {key:"olive", name:"زيتي", hex:"#646158", model:"img/lace-olive-model.webp", fabric:"img/lace-olive-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#542336", model:"img/lace-wine-model.webp", fabric:"img/lace-wine-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#242529", model:"img/lace-black-model.webp", fabric:"img/lace-black-fabric.jpg"}
+  ]
+},{ /* ريل DQxMya7DHCF. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"cord-gather-dress", home:3, cat:"dress", angles:true, name:"فستان كوردروي بزمّ", price:25, priceTrial:true,
+  fabricNote:"فستان كوردروي واسع بقصّة على الخصر، وكم بزمّ.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"camel", name:"جملي", hex:"#93796C", model:"img/gather-camel-model.webp", fabric:"img/gather-camel-fabric.jpg"},
+    {key:"mocha", name:"موكا", hex:"#B7A69E", model:"img/gather-mocha-model.webp", fabric:"img/gather-mocha-fabric.jpg"},
+    {key:"light", name:"رمادي فاتح", hex:"#D2CCC9", model:"img/gather-light-model.webp", fabric:"img/gather-light-fabric.jpg"},
+    {key:"grey", name:"رمادي", hex:"#777781", model:"img/gather-grey-model.webp", fabric:"img/gather-grey-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#552A3D", model:"img/gather-wine-model.webp", fabric:"img/gather-wine-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#2D2D35", model:"img/gather-black-model.webp", fabric:"img/gather-black-fabric.jpg"}
+  ]
+},{ /* ريل DSQUsmrDED8. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"chanel-cuff-dress", home:0, cat:"dress", angles:true, name:"فستان شانيل", price:25, priceTrial:true,
+  fabricNote:"فستان واسع، كمّه عريض بثنية، ومن جوّاه معصم.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"greybeige", name:"رمادي بيج", hex:"#A7A097", model:"img/chcuff-greybeige-model.webp", fabric:"img/chcuff-greybeige-fabric.jpg"},
+    {key:"plum", name:"باذنجاني", hex:"#5B4650", model:"img/chcuff-plum-model.webp", fabric:"img/chcuff-plum-fabric.jpg"},
+    {key:"green", name:"أخضر غامق", hex:"#474B46", model:"img/chcuff-green-model.webp", fabric:"img/chcuff-green-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#652949", model:"img/chcuff-wine-model.webp", fabric:"img/chcuff-wine-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#2B2C31", model:"img/chcuff-black-model.webp", fabric:"img/chcuff-black-fabric.jpg"}
+  ]
+},{ /* ريلات DUI0_LejHhF وDUQ0g-bDA0r. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"cord-tiers-dress", home:1, cat:"dress", angles:true, name:"فستان كوردروي طبقات", price:25, priceTrial:true,
+  fabricNote:"فستان كوردروي واسع بطبقات وأزرار من فوق، وكم بزمّ.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"blue", name:"أزرق كحلي", hex:"#2F3664", model:"img/tiers-blue-model.webp", fabric:"img/tiers-blue-fabric.jpg"},
+    {key:"rust", name:"قرميدي", hex:"#7D4138", model:"img/tiers-rust-model.webp", fabric:"img/tiers-rust-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#662F48", model:"img/tiers-wine-model.webp", fabric:"img/tiers-wine-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#232326", model:"img/tiers-black-model.webp", fabric:"img/tiers-black-fabric.jpg"}
+  ]
+},{ /* ريل DUWDzTYDDJa. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"cord-rose-dress", home:1, cat:"dress", angles:true, name:"فستان كوردروي كم وردة", price:25, priceTrial:true,
+  fabricNote:"فستان كوردروي واسع بقصّة على الخصر، وكم طرفه كشكش، ومن جوّاه معصم.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"camel", name:"جملي", hex:"#8A7264", model:"img/rosecord-camel-model.webp", fabric:"img/rosecord-camel-fabric.jpg"},
+    {key:"plum", name:"باذنجاني", hex:"#4E3B4B", model:"img/rosecord-plum-model.webp", fabric:"img/rosecord-plum-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#2E334D", model:"img/rosecord-navy-model.webp", fabric:"img/rosecord-navy-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#282833", model:"img/rosecord-black-model.webp", fabric:"img/rosecord-black-fabric.jpg"}
+  ]
+},{ /* ريل DVCdCZSjAMN، واسم القماش من كلامهم. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"french-fleece-dress", home:0, cat:"dress", angles:true, name:"فستان فليز فرنسي", price:25, priceTrial:true,
+  fabricNote:"فستان واسع بياقة قميص ونص سحّاب، وكم بكفّة. القماش فليز قطني فرنسي.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"sage", name:"زيتي", hex:"#73756D", model:"img/frfleece-sage-model.webp", fabric:"img/frfleece-sage-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#603E3C", model:"img/frfleece-brown-model.webp", fabric:"img/frfleece-brown-fabric.jpg"},
+    {key:"rose", name:"زهري بيج", hex:"#BC9D93", model:"img/frfleece-rose-model.webp", fabric:"img/frfleece-rose-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#232634", model:"img/frfleece-navy-model.webp", fabric:"img/frfleece-navy-fabric.jpg"}
+  ]
+},{ /* ريلات DVd2vDLDIwR وDXJwly7DCU4. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"joukh-set", home:2, cat:"sets", angles:true, name:"طقم تونيك جوخ", price:25, priceTrial:true,
+  fabricNote:"تونيك جوخ واسع بكم بكفّة، وتحته تنورة سادة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"mauve", name:"موف مع تنورة أوف وايت", hex:"#8F7173", skirt:"#E4DFD7", model:"img/joukh-mauve-model.webp", fabric:"img/joukh-mauve-fabric.jpg"},
+    {key:"beige", name:"بيج مع تنورة خمري", hex:"#C8B7AA", skirt:"#4B2033", model:"img/joukh-beige-model.webp", fabric:"img/joukh-beige-fabric.jpg"},
+    {key:"wine", name:"خمري مع تنورة بيضا", hex:"#592740", skirt:"#ECEDEA", model:"img/joukh-wine-model.webp", fabric:"img/joukh-wine-fabric.jpg"},
+    {key:"plum", name:"باذنجاني غامق مع تنورة بيج زهري", hex:"#3F3541", skirt:"#DAC8BC", model:"img/joukh-plum-model.webp", fabric:"img/joukh-plum-fabric.jpg"},
+    {key:"rust", name:"قرميدي مع تنورة زهري فاتح", hex:"#7C483B", skirt:"#EAD9D3", model:"img/joukh-rust-model.webp", fabric:"img/joukh-rust-fabric.jpg"},
+    {key:"black", name:"أسود مع تنورة بيج زهري", hex:"#25242A", skirt:"#DBC4B7", model:"img/joukh-black-model.webp", fabric:"img/joukh-black-fabric.jpg"}
+  ]
+},{ /* بوست DVfS0FSjKH8. الاسم والسعر والمقاسات وأسماء الألوان تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"tulip-dress", home:0, cat:"dress", angles:true, name:"فستان توليب", price:25, priceTrial:true,
+  fabricNote:"فستان برادا واسع، وكم واسع طرفه كشكش.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"sky", name:"سماوي", hex:"#8198C7", model:"img/tulip-sky-model.webp", fabric:"img/tulip-sky-fabric.jpg"},
+    {key:"lilac", name:"ليلكي", hex:"#BCAFE3", model:"img/tulip-lilac-model.webp", fabric:"img/tulip-lilac-fabric.jpg"},
+    {key:"rose", name:"زهري غامق", hex:"#AC7E83", model:"img/tulip-rose-model.webp", fabric:"img/tulip-rose-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#4A2232", model:"img/tulip-wine-model.webp", fabric:"img/tulip-wine-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#3D3752", model:"img/tulip-navy-model.webp", fabric:"img/tulip-navy-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#42332E", model:"img/tulip-brown-model.webp", fabric:"img/tulip-brown-fabric.jpg"}
+  ]
+},/* v47-end */{
   id:"butterfly-set", home:0, cat:"sets", angles:true, name:"طقم الفراشة", price:25, priceTrial:true,
   fabricNote:"قماش بارد وخفيف.",
   sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
@@ -320,6 +722,7 @@ const PRODUCTS = [{
   colors:[
     {key:"black",name:"أسود مع تنورة بيج",   hex:"#1B1B1C", skirt:"#AE9A8B", model:"img/chamois-black-model.webp",fabric:"img/chamois-black-fabric.jpg"},
     {key:"wine", name:"خمري مع تنورة بيضا",  hex:"#4F2834", skirt:"#DDDDDD", model:"img/chamois-wine-model.webp", fabric:"img/chamois-wine-fabric.jpg"},
+    {key:"winebl", name:"خمري مع تنورة سودا", hex:"#4F2834", skirt:"#17171A", model:"img/chamois-winebl-model.webp", fabric:"img/chamois-wine-fabric.jpg"},
     {key:"brown",name:"بني",                 hex:"#4B3638", skirt:"#AE9A8B", model:"img/chamois-brown-model.webp",fabric:"img/chamois-brown-fabric.jpg"},
     {key:"beige",name:"بيج مع تنورة خمري",   hex:"#C0B7AF", skirt:"#4E1824", model:"img/chamois-beige-model.webp",fabric:"img/chamois-beige-fabric.jpg"}
   ]
@@ -345,7 +748,7 @@ const PRODUCTS = [{
     {key:"grey", name:"رمادي",       hex:"#58554F", model:"img/set-grey-model.webp", fabric:"img/set-grey-fabric.jpg"}
   ]
 },{
-  /* بوست 16/11/2026 (p/Df0JyP9DLFV) والريل تبعه. الزيتي بصورهم رمادي غامق دافي؛ انقرّب شوي للزيتي بطلب أمير، ⏳ تأكيد قوارير. */
+  /* بوست 16/11/2026 (p/Df0JyP9DLFV) والريل تبعه. الزيتي بصورهم رمادي غامق دافي؛ انقرّب شوي للزيتي، ⏳ تأكيد قوارير. */
   id:"honey-dress", home:0, cat:"dress", angles:true, name:"فستان عسل", price:25, priceTrial:true,
   fabricNote:"قماش شامواه، بياقة طبقتين وخط فاتح على الأطراف.",
   sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
@@ -365,17 +768,143 @@ const PRODUCTS = [{
     {key:"grey", name:"رمادي",hex:"#333037", model:"img/cinderella-grey-model.webp", fabric:"img/cinderella-grey-fabric.jpg"},
     {key:"navy", name:"كحلي", hex:"#191A2D", model:"img/cinderella-navy-model.webp", fabric:"img/cinderella-navy-fabric.jpg"}
   ]
+},{ /* بوست 27/12/2026. الاسم وأسماء الألوان والسعر والمقاسات مؤقتة لحد ما قوارير يأكدوها */
+  id:"winter-fleece-dress", home:0, cat:"dress", angles:true, name:"الفستان الشتوي", price:25, priceTrial:true,
+  fabricNote:"فليز قطني تركي مبطّن ودافي، وما بوبّر. ياقة قميص وسحّاب لنص الصدر.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"grey", name:"رمادي", hex:"#75747D", model:"img/fleece-grey-model.webp", fabric:"img/fleece-grey-fabric.jpg"},
+    {key:"green", name:"أخضر", hex:"#48554C", model:"img/fleece-green-model.webp", fabric:"img/fleece-green-fabric.jpg"},
+    {key:"petrol", name:"بترولي", hex:"#1B324A", model:"img/fleece-petrol-model.webp", fabric:"img/fleece-petrol-fabric.jpg"},
+    {key:"sky", name:"سماوي", hex:"#A8BBDC", model:"img/fleece-sky-model.webp", fabric:"img/fleece-sky-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#121932", model:"img/fleece-navy-model.webp", fabric:"img/fleece-navy-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#18181C", model:"img/fleece-black-model.webp", fabric:"img/fleece-black-fabric.jpg"}
+  ]
+},{ /* بوست 31/5/2026. الاسم «طقم الهودي» والوصف من كلامهم؛ السعر والمقاسات تجربة، والتوفّر بدّه تأكيد قوارير */
+  id:"hoodie-set", home:0, cat:"sets", angles:true, name:"طقم الهودي", price:25, priceTrial:true,
+  fabricNote:"قماش مريح وما بيحتاج كوي. تونيك بطاقية وتنورة سودا.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"olive", name:"زيتي", hex:"#3C3C2F", model:"img/hoodie-olive-model.webp", fabric:"img/hoodie-olive-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#592333", model:"img/hoodie-wine-model.webp", fabric:"img/hoodie-wine-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#442A2C", model:"img/hoodie-brown-model.webp", fabric:"img/hoodie-brown-fabric.jpg"},
+    {key:"grey", name:"رمادي", hex:"#656D7D", model:"img/hoodie-grey-model.webp", fabric:"img/hoodie-grey-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#1F1F22", model:"img/hoodie-black-model.webp", fabric:"img/hoodie-black-fabric.jpg"}
+  ]
+},{ /* بوست 15/10/2026 وريل «فستان سندريلا + اسدال ردة». الاسم والسعر والمقاسات تجربة، وهل الفستان معه أو لحاله: لازم قوارير يأكدوا */
+  id:"isdal-radda", home:0, cat:"isdal", angles:true, name:"إسدال بردة", price:25, priceTrial:true,
+  fabricNote:"إسدال شيفون بردة على الوجه. بالصورة ملبوس فوق فستان سندريلا.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"purple", name:"بنفسجي", hex:"#735770", model:"img/isdal-purple-model.webp", fabric:"img/isdal-purple-fabric.jpg"},
+    {key:"grey", name:"رمادي", hex:"#6C6D71", model:"img/isdal-grey-model.webp", fabric:"img/isdal-grey-fabric.jpg"},
+    {key:"olive", name:"زيتي", hex:"#4E4B39", model:"img/isdal-olive-model.webp", fabric:"img/isdal-olive-fabric.jpg"},
+    {key:"green", name:"أخضر غامق", hex:"#3C4039", model:"img/isdal-green-model.webp", fabric:"img/isdal-green-fabric.jpg"},
+    {key:"petrol", name:"بترولي", hex:"#31495E", model:"img/isdal-petrol-model.webp", fabric:"img/isdal-petrol-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#7A263D", model:"img/isdal-wine-model.webp", fabric:"img/isdal-wine-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#54382E", model:"img/isdal-brown-model.webp", fabric:"img/isdal-brown-fabric.jpg"},
+    {key:"white", name:"أبيض", hex:"#E6E7E9", model:"img/isdal-white-model.webp", fabric:"img/isdal-white-fabric.jpg"},
+    {key:"beige", name:"بيج", hex:"#CDB99A", model:"img/isdal-beige-model.webp", fabric:"img/isdal-beige-fabric.jpg"},
+    {key:"pink", name:"زهري", hex:"#D2999A", model:"img/isdal-pink-model.webp", fabric:"img/isdal-pink-fabric.jpg"}
+  ]
+},{ /* بوست 24/5/2026 (p/DYvBkpiDHpX). الاسم «قميص الترند» من صورتهم؛ أسماء الألوان والسعر والمقاسات تجربة، والتوفّر واسم القماش بدهم تأكيد قوارير */
+  id:"trend-shirt", home:0, cat:"dress", angles:true, name:"قميص الترند", price:25, priceTrial:true,
+  fabricNote:"قميص طويل مقلّم بخطوط رفيعة، بأزرار من قدّام وكم واسع بكفّة عريضة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"grey", name:"رمادي غامق", hex:"#34353A", model:"img/shirt-grey-model.webp", fabric:"img/shirt-grey-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#451A2A", model:"img/shirt-wine-model.webp", fabric:"img/shirt-wine-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#5B464D", model:"img/shirt-brown-model.webp", fabric:"img/shirt-brown-fabric.jpg"},
+    {key:"beige", name:"بيج", hex:"#A69286", model:"img/shirt-beige-model.webp", fabric:"img/shirt-beige-fabric.jpg"}
+  ]
+},{
+  id:"fringe-shawl", home:11, cat:"shawl", angles:true, name:"شال شتوي بشرّابات", price:25, priceTrial:true,
+  fabricNote:"شال شتوي طويل سادة، بشرّابات على الطرفين.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"black", name:"أسود", hex:"#26252A", model:"img/fringe-black-model.webp", fabric:"img/fringe-black-fabric.jpg"},
+    {key:"grey", name:"رمادي غامق", hex:"#7B7A7F", model:"img/fringe-grey-model.webp", fabric:"img/fringe-grey-fabric.jpg"},
+    {key:"lightgrey", name:"رمادي فاتح", hex:"#B7B6BB", model:"img/fringe-lightgrey-model.webp", fabric:"img/fringe-lightgrey-fabric.jpg"},
+    {key:"white", name:"أبيض", hex:"#E8E9EF", model:"img/fringe-white-model.webp", fabric:"img/fringe-white-fabric.jpg"},
+    {key:"cream", name:"كريمي", hex:"#F2ECE2", model:"img/fringe-cream-model.webp", fabric:"img/fringe-cream-fabric.jpg"},
+    {key:"sand", name:"بيج فاتح", hex:"#DCCAC0", model:"img/fringe-sand-model.webp", fabric:"img/fringe-sand-fabric.jpg"},
+    {key:"beige", name:"بيج", hex:"#D2BBB3", model:"img/fringe-beige-model.webp", fabric:"img/fringe-beige-fabric.jpg"},
+    {key:"taupe", name:"بيج غامق", hex:"#AA918A", model:"img/fringe-taupe-model.webp", fabric:"img/fringe-taupe-fabric.jpg"},
+    {key:"camel", name:"جملي", hex:"#E1BDA2", model:"img/fringe-camel-model.webp", fabric:"img/fringe-camel-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#5D4030", model:"img/fringe-brown-model.webp", fabric:"img/fringe-brown-fabric.jpg"},
+    {key:"chestnut", name:"بني محمر", hex:"#4F241C", model:"img/fringe-chestnut-model.webp", fabric:"img/fringe-chestnut-fabric.jpg"},
+    {key:"wine", name:"خمري", hex:"#740823", model:"img/fringe-wine-model.webp", fabric:"img/fringe-wine-fabric.jpg"},
+    {key:"mauve", name:"زهري غامق", hex:"#9B536A", model:"img/fringe-mauve-model.webp", fabric:"img/fringe-mauve-fabric.jpg"},
+    {key:"pink", name:"زهري فاتح", hex:"#F4CACC", model:"img/fringe-pink-model.webp", fabric:"img/fringe-pink-fabric.jpg"},
+    {key:"lilac", name:"ليلكي", hex:"#906D85", model:"img/fringe-lilac-model.webp", fabric:"img/fringe-lilac-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#2C3554", model:"img/fringe-navy-model.webp", fabric:"img/fringe-navy-fabric.jpg"}
+  ]
+},{ /* بوست 11/4/2026. الاسم من صورهم؛ السعر والمقاسات وأسماء الألوان تجربة، والتوفّر واسم القماش بدّهم تأكيد قوارير */
+  id:"rimi-set", home:1, cat:"sets", angles:true, name:"طقم ريمي", price:25, priceTrial:true,
+  fabricNote:"فستان واسع بأكمام طرفها مموّج وفيونكة على كم واحد، وتحته تنورة سادة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"olive", name:"زيتي مع تنورة بيج", hex:"#656555", skirt:"#97857B", model:"img/rimi-olive-model.webp", fabric:"img/rimi-olive-fabric.jpg"},
+    {key:"blue", name:"سماوي مع تنورة بيضا", hex:"#7C99C2", skirt:"#DEDEDE", model:"img/rimi-blue-model.webp", fabric:"img/rimi-blue-fabric.jpg"},
+    {key:"navy", name:"كحلي مع تنورة بيضا", hex:"#19305D", skirt:"#DEDEDD", model:"img/rimi-navy-model.webp", fabric:"img/rimi-navy-fabric.jpg"}
+  ]
+},{
+  id:"zohour-set", home:0, cat:"sets", angles:true, name:"طقم زهور", price:25, priceTrial:true,
+  fabricNote:"فستان واسع بفتحتين عالجنب وربطة طويلة على كل كم، وتحته تنورة سادة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"sage", name:"زيتي فاتح مع تنورة خمري", hex:"#77796B", skirt:"#4D1B2A", model:"img/zohour-sage-model.webp", fabric:"img/zohour-sage-fabric.jpg"},
+    {key:"rose", name:"زهري غامق مع تنورة رمادي غامق", hex:"#A4767F", skirt:"#302F3A", model:"img/zohour-rose-model.webp", fabric:"img/zohour-rose-fabric.jpg"},
+    {key:"navy", name:"كحلي مع تنورة بيج زهري", hex:"#1A253B", skirt:"#CBB1A6", model:"img/zohour-navy-model.webp", fabric:"img/zohour-navy-fabric.jpg"},
+    {key:"petrol", name:"بترولي مع تنورة بني", hex:"#143042", skirt:"#503B39", model:"img/zohour-petrol-model.webp", fabric:"img/zohour-petrol-fabric.jpg"},
+    {key:"black", name:"أسود مع تنورة فضي", hex:"#26262E", skirt:"#9898A2", model:"img/zohour-black-model.webp", fabric:"img/zohour-black-fabric.jpg"},
+    {key:"purple", name:"بنفسجي غامق مع تنورة زهري", hex:"#28233A", skirt:"#DFABBA", model:"img/zohour-purple-model.webp", fabric:"img/zohour-purple-fabric.jpg"}
+  ]
+},{ /* بوست 9/12/2026. البنفسجي بس إله صورة ملبوس، والباقي تقدير من صور القماش المطوي. السعر وأسماء الألوان تجربة */
+  id:"paisley-shawl", home:0, cat:"shawl", angles:true, name:"شال شتوي منقوش", price:25, priceTrial:true,
+  fabricNote:"شال شتوي بنقشة منسوجة، وشرّابات على الطرفين.",
+  sizes:[["مقاس واحد",1]], sizesTrial:true, measures:["الطول","العرض"],
+  colors:[
+    {key:"purple", name:"بنفسجي غامق", hex:"#292230", model:"img/paisley-purple-model.webp", fabric:"img/paisley-purple-fabric.jpg"},
+    {key:"mauve", name:"زهري رمادي", hex:"#A69BA0", model:"img/paisley-mauve-model.webp", fabric:"img/paisley-mauve-fabric.jpg"},
+    {key:"red", name:"أحمر", hex:"#9D182B", model:"img/paisley-red-model.webp", fabric:"img/paisley-red-fabric.jpg"},
+    {key:"beige", name:"بيج", hex:"#BBA48F", model:"img/paisley-beige-model.webp", fabric:"img/paisley-beige-fabric.jpg"},
+    {key:"pink", name:"زهري فاتح", hex:"#C5BEC5", model:"img/paisley-pink-model.webp", fabric:"img/paisley-pink-fabric.jpg"},
+    {key:"navy", name:"كحلي", hex:"#1E2636", model:"img/paisley-navy-model.webp", fabric:"img/paisley-navy-fabric.jpg"}
+  ]
+},{ /* ريل 4/2/2026، الاسم والقماش من كلامهم. السعر والمقاسات وأسماء الألوان تجربة */
+  id:"raneem-abaya", home:0, cat:"dress", angles:true, name:"عباية رنيم", price:25, priceTrial:true,
+  fabricNote:"قماش كوردروي، بأزرار ذهبية على الجنب وياقة واقفة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"olive", name:"زيتي رمادي", hex:"#726D60", model:"img/raneem-olive-model.webp", fabric:"img/raneem-olive-fabric.jpg"},
+    {key:"brown", name:"بني", hex:"#6D4A3D", model:"img/raneem-brown-model.webp", fabric:"img/raneem-brown-fabric.jpg"},
+    {key:"greyblue", name:"رمادي مزرق", hex:"#4F525D", model:"img/raneem-greyblue-model.webp", fabric:"img/raneem-greyblue-fabric.jpg"},
+    {key:"black", name:"أسود", hex:"#232329", model:"img/raneem-black-model.webp", fabric:"img/raneem-black-fabric.jpg"}
+  ]
+},{ /* ريل 6/7/2026، الاسم ووصف القماش من كلامهم. السعر والمقاسات وأسماء الألوان تجربة */
+  id:"barbie-set", home:3, cat:"sets", angles:true, name:"طقم باربي", price:25, priceTrial:true,
+  fabricNote:"قماشة فخمة بتعمل فوليوم للقطعة. فستان بربطة على كل كم، وتحته تنورة سادة.",
+  sizes:[["S",1],["M",1],["L",1],["XL",0]], sizesTrial:true,
+  colors:[
+    {key:"brown", name:"بني مع تنورة بيضا", hex:"#513A38", skirt:"#E7E5E3", model:"img/barbie-brown-model.webp", fabric:"img/barbie-brown-fabric.jpg"},
+    {key:"black", name:"أسود مع تنورة بيضا", hex:"#232328", skirt:"#E7E5E3", model:"img/barbie-black-model.webp", fabric:"img/barbie-black-fabric.jpg"},
+    {key:"wine", name:"خمري مع تنورة سودا", hex:"#62253D", skirt:"#101010", model:"img/barbie-wine-model.webp", fabric:"img/barbie-wine-fabric.jpg"},
+    {key:"pink", name:"زهري مع تنورة بيضا", hex:"#D9AEB5", skirt:"#E6E5E4", model:"img/barbie-pink-model.webp", fabric:"img/barbie-pink-fabric.jpg"}
+  ]
 }];
 
 
 /* ===== الحالة ===== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const CART_KEY="qawarir-trial-v33-cart";
+const CART_KEY="qawarir-trial-v47-cart";
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let look=null,size=null,qn=1,hcat="all",homeY=0;
 let cart=[];try{cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]")}catch(_){}
 const money=v=>(Math.round(v*100)/100)+" "+SHOP.currency;
 const price=p=>money(p.price);
+/* المكملات بيبينوا تحت بعض، والملابس بتقترح ملابس */
+const more=p=>PRODUCTS.filter(x=>x!==p&&(x.cat==="acc")===(p.cat==="acc")).slice(-3).reverse();
 const frame=(p,c,a)=>a==="F"||!p.angles?p.colors[c].model:p.colors[c].model.replace("-model.webp","-"+a+".webp");
 
 const chip=(c,i,on)=>`<button data-i="${i}" class="${on?"on":""}" aria-label="${c.name}" title="${c.name}"><span class="sw" style="background-color:${c.hex};background-image:url(${c.fabric})">${c.skirt?`<i style="background:${c.skirt}"></i>`:""}</span></button>`;
@@ -473,33 +1002,35 @@ function sweep(c){
 }
 function wear(ci){
   look.picked=true;$("#st1").classList.remove("miss");if(size)say();if(ci===look.c){sync();return}look.c=ci;const c=look.p.colors[ci];
-  sweep(c);sync();history.replaceState(history.state,"",`#/p/${look.p.id}/${c.key}`);
+  sweep(c);sync();if(look.p.colors.length>8)preload(look.p,ci);history.replaceState(history.state,"",`#/p/${look.p.id}/${c.key}`);
 }
 function sync(){
   const p=look.p,c=p.colors[look.c];
-  $("#cn").textContent=c.name;$("#cnc").hidden=!look.picked;$("#pr").innerHTML=price(p);
+  $("#cn").textContent=c.name;$("#cnc").hidden=!look.picked;$("#pr").innerHTML=price(p)+(p.warn?`<small class="warn">${p.warn}</small>`:"");
   $$("#ribbon button").forEach((b,i)=>{const on=!!look.picked&&i===look.c;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
   $("#fab").style.backgroundImage=`url(${c.fabric})`;$("#fab").setAttribute("aria-label","كبّري القماشة، "+c.name);
   $("#fabN").textContent=p.fabricNote||"";
   drawSizes();
 }
 function say(t,err){const m=$("#msg");m.textContent=t||"ما في إرجاع ولا استبدال.";m.className=err?"err":"mute"}
-function drawSizes(){const box=$("#sizes");box.innerHTML="";$("#sz").textContent=size||"";$("#szc").hidden=!size;
+function drawSizes(){const box=$("#sizes");box.innerHTML="";$("#sz").textContent=size||"";$("#szc").hidden=!size;const one=look.p.sizes.length===1;box.hidden=one;if(one)return;
   look.p.sizes.forEach(([l,ok])=>{const b=document.createElement("button");b.innerHTML=`<span>${l}</span>`;b.disabled=!ok;b.role="radio";b.setAttribute("aria-checked",l===size);
     b.className=l===size?"on":"";b.setAttribute("aria-label",ok?"مقاس "+l:"مقاس "+l+" خالص");b.onclick=()=>{size=l;$("#st2").classList.remove("miss");if(look.picked)say();drawSizes()};box.appendChild(b)})}
+/* قطعة ألوانها كثيرة: صور الجنب بس للون اللي عليها واللي جنبه، عشان ما تتقّل الصفحة */
+function preload(p,ci){const n=p.colors.length;p.colors.forEach((c,i)=>["F",...(p.angles&&(n<=8||[0,1,n-1].includes((i-ci+n)%n))?["L45","L90","R45","R90"]:[])].forEach(a=>{const im=new Image();im.src=frame(p,i,a)}))}
 function openItem(p,ci){
-  look={p,c:ci,picked:false};size=null;$$(".step").forEach(e=>e.classList.remove("miss"));say();setQ(1);ry=0;if(anim)cancelAnimationFrame(anim.id);settle(p.colors[ci]);
-  $("#nm").textContent=p.name;$("#ribbon").innerHTML=p.colors.map((c,i)=>chip(c,i,false)).join("");
+  look={p,c:ci,picked:p.colors.length===1};$("#st1").firstChild.textContent=p.colors.length===1?"اللون":"اختاري اللون";fig.classList.toggle("flat",!p.angles);size=p.sizes.length===1?p.sizes[0][0]:null;$("#st2").firstChild.textContent=p.sizes.length===1?"المقاس":"اختاري المقاس";$$(".step").forEach(e=>e.classList.remove("miss"));say();setQ(1);ry=0;if(anim)cancelAnimationFrame(anim.id);settle(p.colors[ci]);
+  $("#nm").textContent=p.name;$("#hint").textContent=p.colors.length>1?(p.angles?"لفّيها لتغيّري اللون":"اسحبيها لتغيّري اللون"):p.angles?"لفّيها لتشوفيها من الجنب":"اكبسي عليها لتكبّريها";$("#ribbon").classList.toggle("many",p.colors.length>8);$("#ribbon").style.setProperty("--n",Math.ceil(p.colors.length/Math.ceil(p.colors.length/8)));$("#ribbon").innerHTML=p.colors.map((c,i)=>chip(c,i,false)).join("");
   $$("#ribbon button").forEach((b,i)=>{b.setAttribute("role","radio");b.onclick=()=>wear(i)});
-  const o=$("#others");o.innerHTML="";PRODUCTS.filter(x=>x!==p).slice(-3).reverse().forEach(x=>o.appendChild(piece(x)));
+  const o=$("#others");o.innerHTML="";more(p).forEach(x=>o.appendChild(piece(x)));
   say();sync();
-  p.colors.forEach((c,i)=>["F",...(p.angles?["L45","L90","R45","R90"]:[])].forEach(a=>{const im=new Image();im.src=frame(p,i,a)}));
+  preload(p,ci);
 }
 
 /* ===== اللفّ: السحب على البنت نفسها ===== */
 let ry=0,drag=null;const spin=$("#spin"),dot=$("#arcDot");
 function paint(){
-  const p=look.p,m=Math.abs(ry),s=ry<0?"L":"R",a=m<22.5?"F":m<67.5?s+"45":s+"90",base=(m<22.5?0:m<67.5?45:90)*Math.sign(ry);
+  const p=look.p,m=Math.abs(ry),s=ry<0?"L":"R",a=m<22.5?"F":m<67.5?s+"45":s+"90",base=p.angles?(m<22.5?0:m<67.5?45:90)*Math.sign(ry):0;
   const src=frame(p,look.c,a);if(src!==shownSrc&&!anim){imgOld.src=src;shownSrc=src}
   spin.style.setProperty("--ry",((ry-base)*.35)+"deg");
   const r=(ry*1.0)*Math.PI/180;dot.style.left=(50+28*Math.sin(r))+"%";dot.style.top=(97.75+5.25*Math.cos(r))+"%";
@@ -508,9 +1039,10 @@ function paint(){
 const hit=$("#hit");
 hit.addEventListener("pointerdown",e=>{drag={x:e.clientX,m:0};fig.classList.add("grab");try{hit.setPointerCapture(e.pointerId)}catch(_){}});
 hit.addEventListener("pointermove",e=>{if(!drag)return;drag.m=e.clientX-drag.x;ry=Math.max(-88,Math.min(88,drag.m*.7))});
-function turn(dir){const n=look.p.colors.length;wear((look.c+dir+n)%n)}
+function turn(dir){const n=look.p.colors.length;if(n<2)return; /* لون واحد: اللفّ للفرجة بس، والبنت بترجع لقدّام */
+  wear((look.c+dir+n)%n)}
 function up(e){if(!drag)return;const m=drag.m;drag=null;fig.classList.remove("grab");
-  if(e.type==="pointercancel")return;if(Math.abs(m)>=46){ry=0;turn(m>0?1:-1)}else if(Math.abs(m)<8)viewer()}
+  if(e.type==="pointercancel")return;if(Math.abs(m)>=46){if(look.p.colors.length>1)ry=0;turn(m>0?1:-1)}else if(Math.abs(m)<8)viewer()}
 hit.addEventListener("pointerup",up);hit.addEventListener("pointercancel",up);
 fig.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();turn(e.key==="ArrowRight"?1:-1)}else if(e.key==="Enter"||e.key===" "){e.preventDefault();viewer()}});
 
@@ -521,12 +1053,12 @@ addEventListener("popstate",()=>[dlg,view].forEach(d=>d.open&&d.close()));
 [dlg,view].forEach(d=>{d.addEventListener("cancel",e=>{e.preventDefault();history.back()});d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))history.back()})});
 const head=t=>`<div class="dh"><h3>${t}</h3><button data-x>إغلاق</button></div>`;
 $("#guide").onclick=()=>{dlg.innerHTML=head("دليل المقاسات")+`<p>${look.p.name}. القياسات بالسنتيمتر، على القطعة نفسها وهي مفرودة.</p>
-  <table><tr><th>القياس</th>${look.p.sizes.map(s=>`<th>${s[0]}</th>`).join("")}</tr>${["الطول الكامل","عرض الصدر","طول الكم"].map(x=>`<tr><td>${x}</td><td colspan="${look.p.sizes.length}">ناطرين القياسات من قوارير</td></tr>`).join("")}</table>
-  <p>إذا كنتِ بين مقاسين، اسألينا على الواتساب قبل ما تطلبي، لأنه ما في استبدال.</p>`;pop(dlg)};
+  <table><tr><th>القياس</th>${look.p.sizes.map(s=>`<th>${s[0]}</th>`).join("")}</tr>${(look.p.measures||["الطول الكامل","عرض الصدر","طول الكم"]).map(x=>`<tr><td>${x}</td><td colspan="${look.p.sizes.length}">ناطرين القياسات من قوارير</td></tr>`).join("")}</table>
+  ${look.p.sizes.length>1?"<p>إذا كنتِ بين مقاسين، اسألينا على الواتساب قبل ما تطلبي، لأنه ما في استبدال.</p>":""}`;pop(dlg)};
 function viewer(start="F"){const p=look.p,c=p.colors[look.c];
-  const tabs=[["F","قدّام"],...(p.angles?[["L45","نص جنب"],["L90","جنب"]]:[]),["fab","القماشة"]];
+  const tabs=[["F",p.angles?"قدّام":"القطعة"],...(p.angles?[["L45","نص جنب"],["L90","جنب"]]:[]),...(c.pieces?[["pcs",p.piecesName||"القطع الخمسة"]]:[]),["fab","القماشة"]];
   view.innerHTML=`<div class="vw">${head(p.name+"، "+c.name)}<div class="im"><img alt="${p.name} ${c.name}"></div><div class="vtabs">${tabs.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join("")}</div></div>`;
-  const go=k=>{const im=view.querySelector(".im img");im.src=k==="fab"?c.fabric:frame(p,look.c,k);im.className=k==="fab"?"f":"";view.querySelectorAll(".vtabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k))};
+  const go=k=>{const im=view.querySelector(".im img");im.src=k==="fab"?c.fabric:k==="pcs"?c.pieces:frame(p,look.c,k);const w=k!=="fab"&&p.wide&&p.wide[k==="pcs"?1:0];im.className=k==="fab"?"f":w?"w":"";im.style.setProperty("--w",w||1);view.querySelectorAll(".vtabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===k))};
   view.querySelectorAll(".vtabs button").forEach(b=>b.onclick=()=>go(b.dataset.k));go(start);pop(view)}
 $("#fab").onclick=()=>viewer("fab");
 $("#menu").onclick=()=>{dlg.innerHTML=head("الأقسام")+`<nav>${catLinks()}</nav>`;pop(dlg);
@@ -539,7 +1071,7 @@ function save(){localStorage.setItem(CART_KEY,JSON.stringify(cart));const n=coun
 const MAX=9;
 function setQ(n){qn=Math.min(MAX,Math.max(1,n));$("#qn").textContent=qn;$("#qm").disabled=qn<=1;$("#qp").disabled=qn>=MAX}
 function add(){
-  /* ولا قطعة بتنضاف قبل ما تختار اللون والمقاس (أمير 27/12) */
+  /* ولا قطعة بتنضاف قبل ما تختار اللون والمقاس */
   $("#st1").classList.toggle("miss",!look.picked);$("#st2").classList.toggle("miss",!size);
   if(!look.picked||!size){say(!look.picked&&!size?"اختاري اللون والمقاس أول.":look.picked?"اختاري المقاس أول.":"اختاري اللون أول.",1);return}say();
   const p=look.p,c=p.colors[look.c],ex=cart.find(x=>x.id===p.id&&x.key===c.key&&x.size===size),had=ex?ex.qty:0,put=Math.min(qn,MAX-had);
@@ -557,7 +1089,7 @@ function send(){
 function bag(){
   const sum=cart.reduce((s,i)=>s+i.price*i.qty,0);
   dlg.innerHTML=head("السلة")+(cart.length?cart.map((it,i)=>{const c=(PRODUCTS.find(p=>p.id===it.id)||PRODUCTS[0]).colors.find(c=>c.key===it.key);
-    return `<div class="ci"><div class="th"><span class="fig"><img src="${c.model}" alt=""></span></div><b>${it.name}</b><div>${it.color}، مقاس ${it.size}</div><div>${money(it.price*it.qty)}</div><div class="qty"><button data-q="1" data-n="${i}" aria-label="زيدي">+</button><span>${it.qty}</span><button data-q="-1" data-n="${i}" aria-label="${it.qty>1?"نقّصي":"شيلي"}">−</button></div></div>`}).join("")
+    return `<div class="ci"><div class="th"><span class="fig"><img src="${c.model}" alt=""></span></div><b>${it.name}</b><div>${it.color}، ${it.size.startsWith("مقاس")?it.size:"مقاس "+it.size}</div><div>${money(it.price*it.qty)}</div><div class="qty"><button data-q="1" data-n="${i}" aria-label="زيدي">+</button><span>${it.qty}</span><button data-q="-1" data-n="${i}" aria-label="${it.qty>1?"نقّصي":"شيلي"}">−</button></div></div>`}).join("")
     +`<div class="pay"><div class="tot"><b>المجموع</b><b>${money(sum)}</b></div><p>${SHOP.policy[0]}</p><button class="btn" id="send">اطلبي على الواتساب</button></div>`
     :`<p>السلة فاضية. افتحي أي قطعة، واختاري اللون والمقاس.</p>`);
   dlg.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const it=cart[+b.dataset.n];it.qty=Math.min(MAX,it.qty+ +b.dataset.q);if(it.qty<1)cart.splice(+b.dataset.n,1);save();bag()});
